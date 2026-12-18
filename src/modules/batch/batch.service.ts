@@ -193,7 +193,7 @@ function serializeDate(value: unknown): string | null {
   return null;
 }
 
-function toBatchDto(doc: BatchLike): BatchDto {
+export function toBatchDto(doc: BatchLike): BatchDto {
   return {
     id: String(doc._id ?? ""),
     cropId: String(doc.cropId ?? ""),
