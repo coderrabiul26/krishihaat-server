@@ -16,13 +16,30 @@ function getDbNameFromUri(connectionString: string): string {
   return "krishihaat";
 }
 
+let connectPromise: Promise<typeof mongoose> | null = null;
+
 export async function connectDB(): Promise<void> {
   if (!env.MONGODB_URI) {
     throw new Error("MONGODB_URI is not configured");
   }
 
-  // Explicitly pass dbName so Mongoose and BetterAuth (web) always use the same database.
-  const dbName = getDbNameFromUri(env.MONGODB_URI);
-  await mongoose.connect(env.MONGODB_URI, { dbName });
-  console.log("MongoDB connected");
+  if (mongoose.connection.readyState === 1) return;
+
+  // Reuse the in-flight connection attempt. If a previous attempt failed or the
+  // connection was dropped, create a new one so future requests can retry.
+  if (!connectPromise || mongoose.connection.readyState === 0 || mongoose.connection.readyState === 3) {
+    const dbName = getDbNameFromUri(env.MONGODB_URI);
+    connectPromise = mongoose.connect(env.MONGODB_URI, {
+      dbName,
+      serverSelectionTimeoutMS: 10000,
+    });
+  }
+
+  try {
+    await connectPromise;
+  } catch (error) {
+    // Clear the cached promise so a transient failure does not block future retries.
+    connectPromise = null;
+    throw error;
+  }
 }

@@ -1,5 +1,6 @@
 ﻿import cors from "cors";
 import express from "express";
+import { connectDB } from "./config/db";
 import { env } from "./config/env";
 import { errorHandler, notFound } from "./middlewares/errorHandler";
 import { batchRouter } from "./modules/batch/batch.route";
@@ -32,6 +33,17 @@ app.get("/api/health", (_req, res) => {
       timestamp: new Date().toISOString(),
     },
   });
+});
+
+// Ensure MongoDB is connected before handling DB-dependent routes.
+// Health remains available above. Cached/reused across warm serverless invocations.
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.use("/api/users", userRouter);
