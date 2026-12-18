@@ -45,3 +45,4 @@ app.use("/api/operator", operatorRouter);
 
 app.use(notFound);
 app.use(errorHandler);
+export default app
