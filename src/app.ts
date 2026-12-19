@@ -6,6 +6,7 @@ import { errorHandler, notFound } from "./middlewares/errorHandler";
 import { batchRouter } from "./modules/batch/batch.route";
 import { cropRouter } from "./modules/crop/crop.route";
 import { adminRouter, operatorRouter } from "./modules/dashboard/dashboard.route";
+import { aiRouter } from "./modules/ai/ai.route";
 import { orderRouter } from "./modules/order/order.route";
 import { paymentCallbackRouter } from "./modules/payment/payment-callback.route";
 import { paymentsRouter } from "./modules/payment/payment.route";
@@ -54,6 +55,7 @@ app.use("/api/payments", paymentsRouter);
 app.use("/api/payment", paymentCallbackRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/operator", operatorRouter);
+app.use("/api/ai", aiRouter);
 
 app.use(notFound);
 app.use(errorHandler);

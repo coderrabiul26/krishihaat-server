@@ -15,7 +15,7 @@ const envSchema = z.object({
   SSLCOMMERZ_INIT_URL: z.string().url().optional(),
   SSLCOMMERZ_VALIDATION_URL: z.string().url().optional(),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default("gemini-1.5-flash"),
+  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
   ADMIN_NAME: z.string().optional(),
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),

@@ -91,6 +91,7 @@ Main route groups:
 - `/api/orders` — pre-orders
 - `/api/payments` — payment initiation/history
 - `/api/payment` — SSLCommerz callback endpoints
+- `/api/ai` — buyer Harvest Assistant (Gemini, server-side)
 
 ## Project Structure
 
