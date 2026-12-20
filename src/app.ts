@@ -9,6 +9,7 @@ import { adminRouter, operatorRouter } from "./modules/dashboard/dashboard.route
 import { aiRouter } from "./modules/ai/ai.route";
 import { orderRouter } from "./modules/order/order.route";
 import { paymentCallbackRouter } from "./modules/payment/payment-callback.route";
+import { paymentWebhookRouter } from "./modules/payment/payment-webhook.route";
 import { paymentsRouter } from "./modules/payment/payment.route";
 import { userRouter } from "./modules/user/user.route";
 import { sendResponse } from "./utils/sendResponse";
@@ -21,9 +22,6 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json());
-// SSLCommerz posts form-encoded callbacks.
-app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (_req, res) => {
   return sendResponse({
@@ -46,6 +44,13 @@ app.use(async (_req, _res, next) => {
     next(error);
   }
 });
+
+// Stripe webhook must receive the raw request body for signature verification.
+// Mounted before express.json() so the body is not parsed/altered.
+app.use("/api/payment", paymentWebhookRouter);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/users", userRouter);
 app.use("/api/crops", cropRouter);

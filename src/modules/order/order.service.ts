@@ -5,7 +5,7 @@ import type { AuthUser } from "../../types/auth";
 import { AppError } from "../../utils/AppError";
 import { isBangladeshDatePassed } from "../../utils/date";
 import { BatchModel } from "../batch/batch.model";
-import { initSslPayment } from "../payment/sslcommerz.service";
+import { createStripeCheckoutSession } from "../payment/stripe.service";
 import { OrderModel } from "./order.model";
 
 const orderCreateSchema = z.object({
@@ -155,17 +155,14 @@ export async function createOrder(
   });
 
   try {
-    const gatewayUrl = await initSslPayment({
+    const gatewayUrl = await createStripeCheckoutSession({
       tranId,
+      orderId: String(order._id),
+      batchId: String(batch._id),
       amount: totalAmount,
       title: batch.title,
       cropName: batch.cropName,
-      category: String(batch.category),
-      buyerName,
       buyerEmail,
-      buyerPhone: parsed.buyerPhone,
-      deliveryAddress: parsed.deliveryAddress,
-      deliveryDistrict: parsed.deliveryDistrict,
     });
     return { orderId: String(order._id), tranId, gatewayUrl };
   } catch (error) {

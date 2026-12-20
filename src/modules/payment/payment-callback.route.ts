@@ -1,16 +1,13 @@
 import { Router } from "express";
 import { asyncHandler } from "../../utils/asyncHandler";
-import {
-  paymentCancel,
-  paymentFail,
-  paymentIpn,
-  paymentSuccess,
-} from "./payment.controller";
+import { paymentCancel, paymentFail, paymentSuccess } from "./payment.controller";
 
-/** Public gateway callbacks. Authenticity is checked by server-side validation, not by a bearer token. */
+/**
+ * Public browser-return endpoints for Stripe Checkout.
+ * Authenticity is checked by server-side Stripe session verification (never trusted from redirect params alone).
+ */
 export const paymentCallbackRouter = Router();
 
-paymentCallbackRouter.post("/success", asyncHandler(paymentSuccess));
-paymentCallbackRouter.post("/fail", asyncHandler(paymentFail));
-paymentCallbackRouter.post("/cancel", asyncHandler(paymentCancel));
-paymentCallbackRouter.post("/ipn", asyncHandler(paymentIpn));
+paymentCallbackRouter.get("/success", asyncHandler(paymentSuccess));
+paymentCallbackRouter.get("/fail", asyncHandler(paymentFail));
+paymentCallbackRouter.get("/cancel", asyncHandler(paymentCancel));
