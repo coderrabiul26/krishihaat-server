@@ -15,7 +15,7 @@ type LeanUser = {
 };
 
 async function loadUser(req: AuthRequest) {
-  if (req.user) return req.user;
+  if (req.user?.id && req.user?.role) return req.user;
   if (!req.auth?.userId && !req.auth?.email) {
     throw new AppError(401, "Unauthorized: missing verified identity");
   }

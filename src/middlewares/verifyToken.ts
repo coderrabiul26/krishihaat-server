@@ -47,6 +47,11 @@ export async function verifyToken(req: AuthRequest, _res: Response, next: NextFu
       payload: payload as Record<string, unknown>,
     };
 
+    // Attach verified identity email for downstream middlewares/handlers.
+    if (email) {
+      req.user = { ...(req.user ?? {}), email } as typeof req.user;
+    }
+
     return next();
   } catch {
     return next(new AppError(401, "Unauthorized: invalid or expired token"));
