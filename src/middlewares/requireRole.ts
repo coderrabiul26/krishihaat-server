@@ -16,21 +16,22 @@ type LeanUser = {
 
 async function loadUser(req: AuthRequest) {
   if (req.user?.id && req.user?.role) return req.user;
-  if (!req.auth?.userId && !req.auth?.email) {
+  const email = req.user?.email ?? req.auth?.email;
+  if (!req.auth?.userId && !email) {
     throw new AppError(401, "Unauthorized: missing verified identity");
   }
 
-  const id = req.auth.userId;
+  const id = req.auth?.userId;
   const or: Record<string, unknown>[] = [];
+  if (email) {
+    or.push({ email: email.toLowerCase() });
+  }
   if (id && Types.ObjectId.isValid(id)) {
     or.push({ _id: new Types.ObjectId(id) });
   }
   if (id) {
     or.push({ id });
     or.push({ _id: id });
-  }
-  if (req.auth.email) {
-    or.push({ email: req.auth.email.toLowerCase() });
   }
 
   const doc = (await UserModel.findOne(or.length ? { $or: or } : { _id: "__none__" }).lean()) as LeanUser | null;
