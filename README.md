@@ -10,7 +10,7 @@ This repository contains the **server** only. The Next.js client lives in a sepa
 - MongoDB + Mongoose
 - Zod (request validation)
 - JWT/JWKS verification via `jose` (Better Auth-issued tokens)
-- SSLCommerz payment gateway integration
+- Stripe Checkout payment integration
 
 ## Prerequisites
 
@@ -70,13 +70,25 @@ See [`.env.example`](./.env.example) for the full list. Key variables:
 | `BETTER_AUTH_URL` | Yes | Web app base URL; JWKS fetched from `${BETTER_AUTH_URL}/api/auth/jwks` |
 | `CLIENT_URL` | Yes | Allowed CORS origin (web app URL) |
 | `SERVER_URL` | No | Public base URL of this API (used for payment callbacks) |
-| `SSLCOMMERZ_STORE_ID` | For payments | SSLCommerz store ID |
-| `SSLCOMMERZ_STORE_PASSWORD` | For payments | SSLCommerz store password |
-| `SSLCOMMERZ_IS_LIVE` | No | `true` for live gateway, `false` for sandbox |
-| `GEMINI_API_KEY` | For AI feature | Google Gemini API key |
+| `STRIPE_SECRET_KEY` | For payments | Stripe secret key (server-only) |
+| `STRIPE_WEBHOOK_SECRET` | For payments | Stripe webhook signing secret (server-only) |
+| `GEMINI_API_KEY` | For AI feature | Google Gemini API key (server-only) |
 | `GEMINI_MODEL` | No | Gemini model name |
 
 > **Security:** Never commit `.env` or real credentials. All variables in this service are server-only.
+
+
+## AI Environment Setup (Harvest Assistant)
+
+The Harvest Assistant uses the Google Gemini API on this Express server. Gemini is called server-side only; the browser never calls Gemini directly.
+
+1. Add your Gemini API key to `api/.env`:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key
+   ```
+2. Optional: set `GEMINI_MODEL` in `api/.env` (a default is configured).
+3. Keep the Gemini API key server-side only. **Never** put this key in `web/.env.local` and **never** expose it through a `NEXT_PUBLIC_` variable.
+4. Restart the API server after updating `.env`.
 
 ## API
 
@@ -90,8 +102,9 @@ Main route groups:
 - `/api/batches` — harvest batch listings
 - `/api/orders` — pre-orders
 - `/api/payments` — payment initiation/history
-- `/api/payment` — SSLCommerz callback endpoints
-- `/api/ai` — buyer Harvest Assistant (Gemini, server-side)
+- `/api/payment` ? Stripe payment/browser return endpoints (and webhook)
+- `/api/ai` ? buyer Harvest Assistant (Gemini, server-side; accessed in the web app at `/ai-assistant`)
+  - `POST /api/ai/assist` ? generate a Harvest Assistant reply. **Authentication required:** buyer account with a valid JWT (Bearer token). Request body: `{ "message": string }`.
 
 ## Project Structure
 
