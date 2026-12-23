@@ -40,10 +40,6 @@ function redirectOutcome(
   return res.redirect(303, clientRedirect(`/payment/${page}`, params));
 }
 
-/**
- * Browser return from Stripe Checkout.
- * We never trust the redirect alone; the service verifies the session with Stripe.
- */
 export async function paymentSuccess(req: AuthRequest, res: Response) {
   try {
     const query = (req.query || {}) as Record<string, unknown>;
@@ -75,10 +71,6 @@ export async function paymentCancel(req: AuthRequest, res: Response) {
   }
 }
 
-/**
- * Stripe webhook (server-to-server). Signature is verified before processing.
- * Returns 400 on bad signature so Stripe retries/makes the issue visible.
- */
 export async function paymentWebhook(req: AuthRequest, res: Response) {
   const signature = req.header("stripe-signature");
   if (!signature) {
